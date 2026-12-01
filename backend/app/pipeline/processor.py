@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from statistics import median
@@ -79,7 +80,7 @@ class TelemetryPipeline:
 
     def process_batch(
         self,
-        raw_points: list[TelemetryPointIn | dict[str, Any]],
+        raw_points: Sequence[TelemetryPointIn | dict[str, Any]],
         data_source: str,
         batch_label: str = "telemetry-batch",
     ) -> PipelineBatchResult:
@@ -215,22 +216,24 @@ class TelemetryPipeline:
             io_std = float(np.std(io_values)) if len(io_values) else 1.0
             io_std = max(io_std, 1.0)
 
-            for idx, point in enumerate(machine_cleaned):
+            for idx, cleaned_pt in enumerate(machine_cleaned):
                 window = machine_cleaned[max(0, idx - 3) : idx + 1]
                 cpu_window = np.array([w.cpu_pct for w in window], dtype=float)
-                point.cpu_rolling_mean = round(float(np.mean(cpu_window)), 2)
-                point.cpu_rolling_std = round(float(np.std(cpu_window)), 2)
+                cleaned_pt.cpu_rolling_mean = round(float(np.mean(cpu_window)), 2)
+                cleaned_pt.cpu_rolling_std = round(float(np.std(cpu_window)), 2)
 
                 prev_idx = max(0, idx - 1)
-                point.memory_delta_15m = round(point.memory_pct - machine_cleaned[prev_idx].memory_pct, 2)
-                point.disk_io_zscore = round((point.disk_io_mbps - io_mean) / io_std, 2)
-                point.combined_pressure_index = round(
+                cleaned_pt.memory_delta_15m = round(
+                    cleaned_pt.memory_pct - machine_cleaned[prev_idx].memory_pct, 2
+                )
+                cleaned_pt.disk_io_zscore = round((cleaned_pt.disk_io_mbps - io_mean) / io_std, 2)
+                cleaned_pt.combined_pressure_index = round(
                     min(
                         100.0,
-                        0.40 * point.cpu_pct
-                        + 0.35 * point.memory_pct
-                        + 0.15 * point.disk_pct
-                        + 0.10 * min(point.disk_io_mbps / 2.5, 100.0),
+                        0.40 * cleaned_pt.cpu_pct
+                        + 0.35 * cleaned_pt.memory_pct
+                        + 0.15 * cleaned_pt.disk_pct
+                        + 0.10 * min(cleaned_pt.disk_io_mbps / 2.5, 100.0),
                     ),
                     2,
                 )

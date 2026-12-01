@@ -21,3 +21,7 @@ python_version = "3.12"
 warn_return_any = true
 warn_unused_ignores = true
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "app.ml.anomaly_detector"
+warn_unused_ignores = false

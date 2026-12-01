@@ -28,6 +28,7 @@ from app.models import (
 from app.pipeline.csv_importer import get_sample_csv_template, parse_telemetry_csv
 from app.reports.generator import render_report_csv, render_report_pdf
 from app.schemas import (
+    AnomalyOut,
     DashboardSummaryOut,
     DataQualityLogOut,
     FeedbackCreate,
@@ -36,10 +37,13 @@ from app.schemas import (
     IncidentDetailOut,
     IncidentOut,
     IncidentUpdate,
+    InvestigationOut,
+    LogEventOut,
     MachineConfigUpdate,
     MachineDetailOut,
     MachineOut,
     ModelVersionOut,
+    RecommendationOut,
     ReportGenerateRequest,
     ReportOut,
     SimulatorRequest,
@@ -261,10 +265,10 @@ def get_incident_detail(incident_id: str, db: Session = Depends(get_db)) -> Any:
     )
     return IncidentDetailOut(
         **IncidentOut.model_validate(inc).model_dump(),
-        investigation=inc.investigation,
-        anomalies=anomalies,
-        logs=logs,
-        recommendations=recs,
+        investigation=InvestigationOut.model_validate(inc.investigation) if inc.investigation else None,
+        anomalies=[AnomalyOut.model_validate(a) for a in anomalies],
+        logs=[LogEventOut.model_validate(lg) for lg in logs],
+        recommendations=[RecommendationOut.model_validate(r) for r in recs],
     )
 
 

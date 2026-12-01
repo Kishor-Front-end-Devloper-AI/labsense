@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 from collections import defaultdict
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from typing import Any
 
@@ -191,7 +192,7 @@ def _ensure_artifacts(db: Session, data_source: str, sensitivity: float) -> Trai
 
 def ingest_and_analyze_batch(
     db: Session,
-    raw_points: list[TelemetryPointIn | dict[str, Any]],
+    raw_points: Sequence[TelemetryPointIn | dict[str, Any]],
     data_source: str,
     batch_label: str,
     raw_logs: list[dict[str, Any]] | None = None,

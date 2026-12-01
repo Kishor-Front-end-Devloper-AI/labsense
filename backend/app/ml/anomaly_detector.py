@@ -44,7 +44,7 @@ except (ImportError, OSError):
             return self
 
         def transform(self, x: np.ndarray) -> np.ndarray:
-            return (x - self.mean_) / self.scale_
+            return np.asarray((x - self.mean_) / self.scale_, dtype=float)
 
     class _PureIsolationForest:
         """Pure-NumPy Liu-Ting-Zhou (2008) Isolation Forest fallback when sklearn C extensions are blocked."""

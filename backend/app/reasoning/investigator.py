@@ -175,7 +175,11 @@ class EvidenceInvestigationEngine:
         disk_now = latest.disk_pct if latest else 0.0
         io_now = latest.disk_io_mbps if latest else 0.0
         temp_now = latest.temperature_c if latest else None
-        mem_growth = (latest.memory_pct - recent[0].memory_pct) if len(recent) >= 2 else 0.0
+        mem_growth = (
+            (latest.memory_pct - recent[0].memory_pct)
+            if (latest is not None and len(recent) >= 2)
+            else 0.0
+        )
         degraded_services = [
             k for k, v in ((latest.service_health_json if latest else {}) or {}).items() if v != "healthy"
         ]
@@ -228,7 +232,7 @@ class EvidenceInvestigationEngine:
                 "Lab timetable schedule (whether a scheduled compute class is running) is unlinked.",
             ]
             score = 0.38
-            if cpu_now >= 82.0:
+            if latest is not None and cpu_now >= 82.0:
                 support.append(f"CPU utilization reached {cpu_now:.1f}% with elevated load average ({latest.load_avg_1m:.2f}).")
                 score += 0.18
             if temp_now is not None and temp_now >= 80.0:
