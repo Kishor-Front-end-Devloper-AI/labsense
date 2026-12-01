@@ -1,0 +1,120 @@
+/* ==========================================================================
+   LabSense Design System: "Royal Mineral — Quiet Intelligence"
+   Colours, Typography, Spacing, Radius, Borders, Elevation, Motion, Charts
+   ========================================================================== */
+
+:root {
+  /* Canonical Royal Mineral Palette */
+  --ls-aubergine: #2B1935;
+  --ls-plum: #1B1222;
+  --ls-jade: #7D9A87;
+  --ls-brass: #C2A46D;
+  --ls-porcelain: #F2EBDD;
+  --ls-mauve: #B8A4B7;
+  --ls-oxblood: #713B4A;
+  --ls-graphite: #39343D;
+
+  /* Typography */
+  --ls-font-display: 'Newsreader', 'Cormorant Garamond', Georgia, serif;
+  --ls-font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --ls-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Spacing & Rhythm */
+  --ls-space-1: 0.25rem;
+  --ls-space-2: 0.5rem;
+  --ls-space-3: 0.75rem;
+  --ls-space-4: 1rem;
+  --ls-space-5: 1.5rem;
+  --ls-space-6: 2rem;
+  --ls-space-8: 3rem;
+
+  /* Radius (Crisp Architectural Instrument Edges) */
+  --ls-radius-sm: 3px;
+  --ls-radius-md: 4px;
+  --ls-radius-lg: 6px;
+
+  /* Motion */
+  --ls-ease-instrument: cubic-bezier(0.22, 1, 0.36, 1);
+  --ls-duration-fast: 150ms;
+  --ls-duration-normal: 240ms;
+}
+
+[data-theme="light"] {
+  --ls-bg-base: #F2EBDD;
+  --ls-bg-elevated: #FAF6EE;
+  --ls-bg-subtle: #E7DEC9;
+  --ls-bg-panel: #2B1935;
+  --ls-bg-panel-deep: #1B1222;
+
+  --ls-ink-primary: #1B1222;
+  --ls-ink-secondary: #39343D;
+  --ls-ink-muted: #5C5063;
+  --ls-ink-on-dark: #F2EBDD;
+  --ls-ink-on-dark-muted: #B8A4B7;
+
+  /* Accessible semantic foregrounds on Warm Porcelain */
+  --ls-jade-ink: #3E5B48;
+  --ls-jade-surface: rgba(125, 154, 135, 0.16);
+  --ls-brass-ink: #795E2C;
+  --ls-brass-surface: rgba(194, 164, 109, 0.18);
+  --ls-oxblood-ink: #713B4A;
+  --ls-oxblood-surface: rgba(113, 59, 74, 0.13);
+  --ls-mauve-ink: #5B485D;
+  --ls-mauve-surface: rgba(184, 164, 183, 0.22);
+
+  --ls-border-hairline: rgba(43, 25, 53, 0.14);
+  --ls-border-strong: rgba(43, 25, 53, 0.28);
+  --ls-focus-ring: #C2A46D;
+
+  --ls-shadow-instrument: 0 1px 2px rgba(27, 18, 34, 0.05), 0 4px 14px rgba(43, 25, 53, 0.04);
+  --ls-shadow-popover: 0 10px 28px rgba(27, 18, 34, 0.14);
+
+  /* Chart Styling Tokens */
+  --ls-chart-grid: rgba(43, 25, 53, 0.10);
+  --ls-chart-axis: #5C5063;
+  --ls-chart-cpu: #2B1935;
+  --ls-chart-memory: #C2A46D;
+  --ls-chart-disk: #7D9A87;
+  --ls-chart-alert: #713B4A;
+  --ls-chart-baseline: #B8A4B7;
+}
+
+[data-theme="dark"] {
+  --ls-bg-base: #1B1222;
+  --ls-bg-elevated: #24162E;
+  --ls-bg-subtle: #2B1935;
+  --ls-bg-panel: #140D1A;
+  --ls-bg-panel-deep: #100A14;
+
+  --ls-ink-primary: #F2EBDD;
+  --ls-ink-secondary: #DDD4CE;
+  --ls-ink-muted: #B8A4B7;
+  --ls-ink-on-dark: #F2EBDD;
+  --ls-ink-on-dark-muted: #B8A4B7;
+
+  /* Accessible semantic foregrounds on Black Plum */
+  --ls-jade-ink: #9AB8A4;
+  --ls-jade-surface: rgba(125, 154, 135, 0.20);
+  --ls-brass-ink: #D8BC86;
+  --ls-brass-surface: rgba(194, 164, 109, 0.18);
+  --ls-oxblood-ink: #DE95A6;
+  --ls-oxblood-surface: rgba(113, 59, 74, 0.34);
+  --ls-mauve-ink: #CBB8CA;
+  --ls-mauve-surface: rgba(184, 164, 183, 0.16);
+
+  --ls-border-hairline: rgba(184, 164, 183, 0.16);
+  --ls-border-strong: rgba(194, 164, 109, 0.36);
+  --ls-focus-ring: #C2A46D;
+
+  --ls-shadow-instrument: 0 1px 3px rgba(0, 0, 0, 0.35), 0 6px 18px rgba(0, 0, 0, 0.24);
+  --ls-shadow-popover: 0 14px 36px rgba(0, 0, 0, 0.45);
+
+  /* Chart Styling Tokens */
+  --ls-chart-grid: rgba(184, 164, 183, 0.14);
+  --ls-chart-axis: #B8A4B7;
+  --ls-chart-cpu: #F2EBDD;
+  --ls-chart-memory: #C2A46D;
+  --ls-chart-disk: #7D9A87;
+  --ls-chart-alert: #DE95A6;
+  --ls-chart-baseline: #B8A4B7;
+}
