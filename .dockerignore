@@ -1,0 +1,17 @@
+**/.venv
+**/.venv312
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/.mypy_cache
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+**/dist
+**/.vite
+*.log
+.git
+.env
+.env.local
+.env.*.local
