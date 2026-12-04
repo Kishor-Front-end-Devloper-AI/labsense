@@ -1,62 +1,83 @@
-# LabSense — Know Your Lab Before It Breaks
+# LabSense
 
-**LabSense** is a full-stack computer-lab intelligence and investigation platform designed for educational institutions, training centres, and small IT teams. Rather than acting as a passive CPU/memory chart viewer, LabSense guides operators through an evidence-based diagnostic workflow:
+LabSense is a staff workspace for monitoring computers that an administrator registers. A fresh workspace starts with **zero devices**. It does not scan the college network or install software by itself.
 
-**Observe → Detect → Explain → Investigate → Simulate → Verify → Learn**
+## Staff access
 
-Built with the **Royal Mineral — Quiet Intelligence** design system, LabSense strictly distinguishes measured facts (**Observed**), statistical/ML outputs (**Inferred**), candidate root causes (**Possible**), counterfactual interventions (**Simulated**), and operator-verified diagnoses (**User-Confirmed**).
+- The first administrator is created once using the private `LABSENSE_BOOTSTRAP_TOKEN` setting.
+- Administrators can create 72-hour, single-use staff invitations from **Staff access**.
+- Staff accounts are individual. Staff can review the registered lab; administrators can add or revoke devices and manage invitations.
+- Each computer receives its own random collector token. The token is shown once and can be revoked by removing that device.
+- Passwords use scrypt hashes. Session tokens are random, expire after 12 hours, and are stored hashed in SQLite.
 
-## Key Capabilities
-- **Three Safe Telemetry Modes:**
-  - **Demo Mode:** Pre-seeded 24-hour synthetic lab dataset (`CS Teaching Lab 201`) with realistic multi-machine failure & contention scenarios.
-  - **Local Monitoring Mode (Opt-In):** Privacy-preserving host collection powered by `psutil` (disabled by default; collects aggregate CPU, memory, disk, I/O, network throughput, and uptime only).
-  - **CSV Import Mode:** Upload `.csv` telemetry datasets with schema validation, deduplication, imputation, outlier clipping, and automatic ML scoring.
-- **Explainable Anomaly Detection:** Time-ordered `StandardScaler + IsolationForest` trained chronologically (preventing data leakage) with counterfactual feature contributions and robust per-machine baseline comparisons.
-- **NLP Log Analysis:** Local TF-IDF + template-normalization log parser and clusterer (no paid LLM API required).
-- **Investigation & Reasoning Engine:** Generates structured evidence ledgers pairing supporting evidence, contradicting evidence, uncertainty notes, and missing information.
-- **What-If Maintenance Simulator:** Evaluates hypothetical RAM upgrades, workload reductions, disk cleanups, and scheduled maintenance using documented equations and the active ML model without modifying real machines.
-- **Reports & Responsible Feedback:** Institutional summary generator with CSV, JSON, PDF (`ReportLab`), and printable outputs, plus gated operator feedback curation preventing blind model retraining on unverified entries.
+## What a collector sends
 
-## Quick Local Start
+The optional collector reads aggregate CPU, memory, disk, network byte counters, uptime, disk activity, operating-system version, and its configured device name. It does not read documents, passwords, browser activity, accounts, or process contents. Snapshots are sent to the API over HTTPS when hosted. Use it only on computers the college authorizes you to monitor.
 
-### 1. Backend (FastAPI + SQLite + scikit-learn)
+## Run locally
+
+Requirements: Python 3.11+ and Node.js 20+.
+
+In PowerShell, start the API with a fresh private bootstrap code:
+
 ```powershell
-cd d:\Projects\labsense\backend
-py -3.12 -m venv .venv
-.\.venv\Scripts\activate
-pip install -r requirements.txt
-alembic upgrade head
-uvicorn app.main:app --reload --port 8000
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r backend\requirements.txt
+$env:LABSENSE_BOOTSTRAP_TOKEN = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+$env:LABSENSE_DEMO = "false"
+uvicorn backend.app.main:app --reload
 ```
-The API and OpenAPI docs will be available at `http://127.0.0.1:8000/docs`. Demo data seeds automatically on first startup.
 
-### 2. Frontend (React + TypeScript + Vite)
+In a second PowerShell window:
+
 ```powershell
-cd d:\Projects\labsense\frontend
-npm install
+cd frontend
+npm ci
 npm run dev
 ```
-Open `http://localhost:5173` in your browser.
 
-### 3. Docker Compose (Full Stack + PostgreSQL)
-```bash
-docker compose up --build
-```
-- Frontend: `http://localhost:3000`
-- Backend API: `http://localhost:8000/api/health`
+Open http://localhost:5173. The first page asks you to create the administrator account. The API health endpoint is http://localhost:8000/api/health. Local data is stored in `data/labsense.db`.
 
-## Documentation Index
-- [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md) — Vision, audience, and epistemic standards
-- [SRS.md](SRS.md) — Functional & non-functional software requirements specification
-- [ARCHITECTURE.md](ARCHITECTURE.md) — System architecture & Mermaid diagrams
-- [DATABASE_DESIGN.md](DATABASE_DESIGN.md) — Relational schema & SQLite/PostgreSQL portability
-- [API_DOCUMENTATION.md](API_DOCUMENTATION.md) — REST endpoints, payloads, and security headers
-- [ML_DOCUMENTATION.md](ML_DOCUMENTATION.md) — Isolation Forest, proxy risk, evaluation & NLP logs
-- [DATA_PIPELINE.md](DATA_PIPELINE.md) — Validation, cleaning, feature engineering, and CSV/psutil ingestion
-- [SECURITY_AND_PRIVACY.md](SECURITY_AND_PRIVACY.md) — Opt-in collection, upload limits, auth, and privacy bounds
-- [TESTING.md](TESTING.md) — Test suites, type checks, linting, and verification commands
-- [DEPLOYMENT.md](DEPLOYMENT.md) — Docker, Render/Cloud deployment, migrations, and production checklist
-- [USER_GUIDE.md](USER_GUIDE.md) — Step-by-step guide for lab administrators
-- [LIMITATIONS.md](LIMITATIONS.md) — Known system limits and what LabSense cannot reliably determine
-- [PRESENTATION_OUTLINE.md](PRESENTATION_OUTLINE.md) — Academic final-semester defense outline
-- [REVERSE_ENGINEERING_STUDY_GUIDE.md](REVERSE_ENGINEERING_STUDY_GUIDE.md) — Bottom-up & top-down code learning path
+## Add a computer
+
+1. Sign in as an administrator and open **Device inventory → Add a device**.
+2. Enter its name and room. Copy the one-time device token from the confirmation screen.
+3. On that computer, clone this repository and open PowerShell in the project folder:
+
+   ```powershell
+   python -m pip install -r backend\agent-requirements.txt
+   python -m backend.app.agent --api "https://YOUR-API-URL" --name "Lab PC 01" --room "Computer Lab A" --interval 60
+   ```
+
+4. Paste the token when the collector prompts for it. The device appears as offline until its first snapshot arrives. Stop the collector with Ctrl+C.
+
+The collector can also read `LABSENSE_AGENT_TOKEN` from its environment for unattended operation. Keep that value private. If a token is lost, revoke the device and register it again.
+
+## Deploy for staff
+
+The backend and frontend are separate services in a hosted setup:
+
+- Build the backend from the repository-root `Dockerfile`.
+- Build the static frontend from `frontend` with `npm ci && npm run build`; publish `dist`.
+- Set frontend `VITE_API_URL` to the backend's HTTPS base URL.
+- Set backend `LABSENSE_CORS_ORIGINS` to the exact HTTPS frontend origin, and set a private random `LABSENSE_BOOTSTRAP_TOKEN` in the hosting provider's secret settings.
+- Attach persistent storage at `/data`; the container stores SQLite at `/data/labsense.db`.
+- Configure the backend health check as `/api/health` and run one API instance with SQLite.
+
+Do not use the local sample database or expose the API without staff sign-in and per-device tokens. A persistent database disk is required to keep telemetry through restarts and redeploys. This SQLite build is intended for a single API instance; moving to multiple instances or managed PostgreSQL requires a database migration first. See [deployment notes](docs/deployment.md).
+
+## Important limits
+
+- The resource-event model is trained on synthetic data and has not been validated against real college-lab incidents. Treat its estimates as prompts for staff review, not diagnoses.
+- LabSense never changes computers or applies what-if results.
+- Automatic telemetry deletion is not implemented yet. Set a retention policy with college IT before collecting real data.
+- Network latency is not actively measured by the collector.
+
+## Project guides
+
+- [Architecture](docs/architecture.md)
+- [API and data](docs/data-api.md)
+- [Deployment](docs/deployment.md)
+- [Privacy and collection](docs/user-guide.md)
+- [Model limits](docs/model-evaluation.md)

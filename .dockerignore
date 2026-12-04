@@ -1,5 +1,7 @@
 **/.venv
-**/.venv312
+**/.venv*
+**/venv
+**/venv*
 **/node_modules
 **/__pycache__
 **/.pytest_cache
@@ -10,8 +12,8 @@
 **/*.sqlite3
 **/dist
 **/.vite
-*.log
+**/*.log
 .git
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example

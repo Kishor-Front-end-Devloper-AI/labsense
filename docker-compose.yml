@@ -1,56 +1,27 @@
 services:
-  postgres:
-    image: postgres:16-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: labsense
-      POSTGRES_USER: labsense
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-labsense_local_dev_password}
-    ports:
-      - "5432:5432"
-    volumes:
-      - labsense_pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U labsense -d labsense"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
   backend:
     build:
       context: .
-      dockerfile: deploy/Dockerfile.backend
-    restart: unless-stopped
+      dockerfile: Dockerfile
     environment:
-      LABSENSE_ENV: ${LABSENSE_ENV:-production}
-      DATABASE_URL: postgresql+psycopg://labsense:${POSTGRES_PASSWORD:-labsense_local_dev_password}@postgres:5432/labsense
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
-      LABSENSE_API_TOKEN: ${LABSENSE_API_TOKEN:-}
-      REQUIRE_AUTH_IN_PRODUCTION: ${REQUIRE_AUTH_IN_PRODUCTION:-false}
-      DEFAULT_DATA_MODE: ${DEFAULT_DATA_MODE:-demo}
-      ENABLE_LOCAL_COLLECTION: ${ENABLE_LOCAL_COLLECTION:-false}
+      LABSENSE_DB: /data/labsense.db
+      LABSENSE_BOOTSTRAP_TOKEN: "${LABSENSE_BOOTSTRAP_TOKEN:?Set a private random value of at least 32 characters in .env}"
+      LABSENSE_CORS_ORIGINS: http://localhost:8080,http://127.0.0.1:8080
+      LABSENSE_DEMO: "false"
+    volumes:
+      - labsense-data:/data
     ports:
-      - "8000:8000"
-    depends_on:
-      postgres:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
-      interval: 15s
-      timeout: 5s
-      start_period: 25s
-      retries: 5
-
+      - "127.0.0.1:8000:8000"
+    restart: unless-stopped
   frontend:
     build:
-      context: .
-      dockerfile: deploy/Dockerfile.frontend
-    restart: unless-stopped
-    ports:
-      - "3000:80"
+      context: ./frontend
+      dockerfile: Dockerfile
     depends_on:
       backend:
         condition: service_healthy
-
+    ports:
+      - "127.0.0.1:8080:80"
+    restart: unless-stopped
 volumes:
-  labsense_pgdata:
+  labsense-data:

@@ -1,29 +1,26 @@
-# Python
+# Python environments and generated files
+**/.venv/
+**/.venv*/
+**/venv/
+**/venv*/
 __pycache__/
 *.py[cod]
-*$py.class
-.venv/
-.venv312/
-venv/
 .pytest_cache/
-.ruff_cache/
-.mypy_cache/
-*.db
-*.sqlite
-*.sqlite3
 
-# Node / Frontend
+# Frontend dependencies and builds
 node_modules/
-frontend/dist/
-frontend/.vite/
-coverage/
+dist/
+*.tsbuildinfo
 
-# Environment & Secrets
-.env
-.env.local
-.env.*.local
-
-# Logs & OS
+# Local data, logs, and secrets
+data/*
+!.gitkeep
+*.db
 *.log
+.env
+.env.*
+!.env.example
+
+# Editor and operating-system files
 .DS_Store
 Thumbs.db
